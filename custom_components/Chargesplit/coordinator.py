@@ -1,34 +1,40 @@
-import logging
+"""Il giro di lettura periodico."""
 
-import asyncio
+import logging
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_CODE, CONF_ENABLED, DOMAIN, PLATFORMS,CHARGEPOINT_SERIAL
-from .api import ChargesplitApi
+from .api import ChargesplitApi, ChargesplitAuthError, ChargesplitConnectionError
+from .const import DOMAIN
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
 
 class ChargesplitDataUpdateCoordinator(DataUpdateCoordinator):
-    def __init__(
-        self, hass: HomeAssistant, api: ChargesplitApi, update_interval: int
-    ) -> None:
-        self.api = api
-        self.platforms = []
+    """Tiene l'ultimo stato letto.
 
+    ⚠️ `data` e' un **dizionario gia' decodificato**, non piu' i byte grezzi
+    della risposta: prima ogni sensore rifaceva `json.loads` a ogni lettura
+    del proprio stato, tredici volte per ogni aggiornamento.
+    """
+
+    def __init__(self, hass: HomeAssistant, api: ChargesplitApi,
+                 update_interval: int) -> None:
+        self.api = api
+        self.platforms: list[str] = []
         super().__init__(
             hass,
             _LOGGER,
-            name=DOMAIN,
+            name=f"{DOMAIN} {api.serial}",
             update_interval=timedelta(seconds=update_interval),
         )
 
-    async def _async_update_data(self):
+    async def _async_update_data(self) -> dict:
         try:
-            return await self.hass.async_add_executor_job(self.api.get_data)
-        except Exception as exception:
-            raise UpdateFailed() from exception
+            return await self.api.async_get_data()
+        except ChargesplitAuthError as err:
+            raise UpdateFailed(f"seriale o codice rifiutati: {err}") from err
+        except ChargesplitConnectionError as err:
+            raise UpdateFailed(f"non raggiungibile: {err}") from err

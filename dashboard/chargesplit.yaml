@@ -1,0 +1,127 @@
+# Pannello Chargesplit per Home Assistant
+#
+# Solo card integrate: niente HACS, niente risorse da installare.
+#
+# COME SI USA
+#   1. Sostituisci ovunque  WALLBOX  con  chargesplit_<seriale in minuscolo>.
+#      Per CH0123456789AB diventa  chargesplit_ch0123456789ab.
+#      (Verifica su una qualsiasi entità Chargesplit in Strumenti per
+#      sviluppatori → Stati: l'identificatore è fatto così.)
+#   2. Impostazioni → Dashboard → ⋮ → Modifica in YAML, e incolla.
+#
+#   ⚠️ Su un impianto configurato **prima** di questa versione gli
+#   identificatori sono quelli vecchi, generati dal solo nome dell'entità
+#   (`sensor.wallbox_status`, e `_2` per la seconda wallbox). Lì conviene
+#   rifare la configurazione dell'integrazione, oppure adattare i nomi a mano.
+#
+#   Per più wallbox: duplica la vista cambiando il seriale.
+
+views:
+  - title: Ricarica
+    path: chargesplit
+    icon: mdi:ev-station
+    badges: []
+    cards:
+
+      # Avviso che compare solo quando si passa ancora dal cloud.
+      - type: conditional
+        conditions:
+          - entity: sensor.WALLBOX_collegamento
+            state: cloud
+        card:
+          type: markdown
+          content: >
+            ⚠️ Questa wallbox sta passando dal **cloud**, non dalla rete di
+            casa. Succede se ha un firmware precedente al server locale, se è
+            spenta, o se Home Assistant non riesce a risolvere il nome
+            `.local`. In casa è più veloce e non costa chiamate.
+
+      - type: tile
+        entity: sensor.WALLBOX_wallbox_status
+        name: Stato
+        icon: mdi:ev-station
+
+      # Le tre potenze. ⚠️ I massimi dipendono dall'impianto: 22 kW è una
+      # trifase, su una monofase conviene 7.4; casa e sole vanno sulla
+      # potenza del contatore e su quella di picco dei pannelli.
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: gauge
+            entity: sensor.WALLBOX_car_charging_power
+            name: Auto
+            min: 0
+            max: 22
+            needle: true
+          - type: gauge
+            entity: sensor.WALLBOX_house_consumption
+            name: Casa
+            min: 0
+            max: 6
+            needle: true
+          - type: gauge
+            entity: sensor.WALLBOX_generated_solar_power
+            name: Sole
+            min: 0
+            max: 6
+            needle: true
+
+      - type: entities
+        title: Comandi
+        show_header_toggle: false
+        entities:
+          - entity: select.WALLBOX_max_current
+            name: Corrente massima
+            icon: mdi:ev-plug-type2
+          - entity: select.WALLBOX_lock
+            name: Blocca / sblocca
+            icon: mdi:lock
+          - entity: select.WALLBOX_pause
+            name: Pausa / riprendi
+            icon: mdi:pause-circle
+          - type: divider
+          - entity: sensor.WALLBOX_pilot_amps
+            name: Corrente concessa ora
+
+      - type: history-graph
+        title: Ultime 24 ore
+        hours_to_show: 24
+        entities:
+          - entity: sensor.WALLBOX_car_charging_power
+            name: Auto
+          - entity: sensor.WALLBOX_house_consumption
+            name: Casa
+          - entity: sensor.WALLBOX_generated_solar_power
+            name: Sole
+
+      - type: entities
+        title: Energia
+        show_header_toggle: false
+        entities:
+          - entity: sensor.WALLBOX_charged_kwh
+            name: Totale caricato
+
+      - type: entities
+        title: Dispositivo
+        show_header_toggle: false
+        entities:
+          - entity: sensor.WALLBOX_collegamento
+            name: Collegamento
+          - entity: sensor.WALLBOX_wallbox_model
+            name: Modello
+          - entity: sensor.WALLBOX_wallbox_firmware
+            name: Firmware
+          - entity: sensor.WALLBOX_wallbox_serial
+            name: Seriale
+          - type: divider
+          - entity: sensor.WALLBOX_temperature
+            name: Temperatura
+          - entity: sensor.WALLBOX_current
+            name: Corrente assorbita
+          - entity: sensor.WALLBOX_voltage_l1
+            name: Tensione L1
+          - entity: sensor.WALLBOX_voltage_l2
+            name: Tensione L2
+          - entity: sensor.WALLBOX_voltage_l3
+            name: Tensione L3

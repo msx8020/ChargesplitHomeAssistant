@@ -1,7 +1,42 @@
 {
-    "config": {
-      "abort": {
-        "already_configured": "Device is already configured"
+  "config": {
+    "flow_title": "Chargesplit {serial}",
+    "step": {
+      "user": {
+        "title": "Chargesplit",
+        "description": "Enter the wallbox serial (CH…) and the code. You can find them in the app, under Settings → Home Assistant.",
+        "data": {
+          "serial": "Wallbox serial",
+          "code": "Code"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Wallbox found on your network",
+        "description": "Found {serial} ({model}) on your network. Only the code is needed: read it in the app, under Settings → Home Assistant.",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "error": {
+      "auth": "Wrong serial or code",
+      "cannot_connect": "No answer, neither locally nor from the cloud",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This wallbox is already configured",
+      "no_serial": "The network announcement carries no serial"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "How often to poll",
+        "data": {
+          "sync_interval": "Seconds between readings"
+        },
+        "description": "Locally this is cheap; through the cloud every reading is a function call."
       }
     }
   }
+}

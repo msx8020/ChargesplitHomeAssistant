@@ -1,30 +1,42 @@
 {
-    "config": {
-      "step": {
-        "user": {
-          "title": "Chargesplit login",
-          "description": "Inserisci il seriale della tua wallbox (CH..) ed il codice segreto",
-          "data": {
-            "serial": "Seriale Wallbox",
-            "code": "Codice Segreto"
-          }
+  "config": {
+    "flow_title": "Chargesplit {serial}",
+    "step": {
+      "user": {
+        "title": "Chargesplit",
+        "description": "Inserisci il seriale della wallbox (CH…) e il codice. Li trovi nell'app, in Impostazioni → Home Assistant.",
+        "data": {
+          "serial": "Seriale wallbox",
+          "code": "Codice"
         }
       },
-      "error": {
-        "auth": "Seriale/codice errati"
-      },
-      "abort": {
-        "already_configured": "Questa colonnina è già configurata."
+      "zeroconf_confirm": {
+        "title": "Wallbox trovata in rete",
+        "description": "Trovata {serial} ({model}) sulla tua rete. Serve solo il codice: lo leggi nell'app, in Impostazioni → Home Assistant.",
+        "data": {
+          "code": "Codice"
+        }
       }
-    }, "options": {
-      "step": {
-        "user": {
-          "title": "Tempo polling in secondi (ND)",
-          "data": {
-            "sync_interval": "Valore in secondi"
-          }
-        }
+    },
+    "error": {
+      "auth": "Seriale o codice errati",
+      "cannot_connect": "Non risponde né in casa né dal cloud",
+      "unknown": "Errore imprevisto"
+    },
+    "abort": {
+      "already_configured": "Questa wallbox è già configurata",
+      "no_serial": "L'annuncio in rete non porta il seriale"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ogni quanto leggere",
+        "data": {
+          "sync_interval": "Secondi fra una lettura e l'altra"
+        },
+        "description": "In casa costa poco, dal cloud ogni lettura è una chiamata."
       }
     }
   }
-  
+}
